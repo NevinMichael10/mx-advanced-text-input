@@ -19,7 +19,7 @@ export interface CustomStyle extends Style {
     inputContainerFocused: ViewStyle;
     inputContainerError: ViewStyle;
     inputContainerDisabled: ViewStyle;
-    input: TextStyle;
+    input: TextStyle & { placeholderTextColor?: string };
     inputMultiline: TextStyle;
     leftIconContainer: ViewStyle;
     rightIconContainer: ViewStyle;
@@ -65,6 +65,7 @@ const defaultStyle: CustomStyle = {
         color: "#000000",
         textAlignVertical: "center",
         textAlign: "auto",
+        placeholderTextColor: "#A0AEC0"
     },
     inputMultiline: {
         textAlignVertical: "top",
@@ -127,6 +128,8 @@ interface MemoInputProps {
 const MemoInput = memo((props: MemoInputProps) => {
     return (
         <TextInput
+            selectTextOnFocus={false}
+            clearTextOnFocus={false}
             value={props.value}
             onChangeText={props.onChangeText}
             onFocus={props.onFocus}
@@ -404,7 +407,7 @@ export function TextInputField(props: TextInputAdvancedProps<CustomStyle>): Reac
                     onSubmitEditing={handleSubmitEditing}
                     editable={isEditable && !textAttribute.readOnly}
                     placeholder={placeholderStr}
-                    placeholderTextColor="#A0AEC0"
+                    placeholderTextColor={styles.input?.placeholderTextColor || "#A0AEC0"}
                     secureTextEntry={actualSecureTextEntry}
                     multiline={multiline}
                     numberOfLines={numberOfLines && numberOfLines > 0 ? numberOfLines : undefined}
