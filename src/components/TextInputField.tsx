@@ -1,4 +1,4 @@
-import { ReactElement, useState, useEffect, useRef, useCallback, memo } from "react";
+import { ReactElement, useState, useEffect, useRef, useCallback, memo, useMemo } from "react";
 import {
     TextInput,
     View,
@@ -351,7 +351,7 @@ export function TextInputField(props: TextInputAdvancedProps<CustomStyle>): Reac
     }, []);
 
     // Merge styles
-    const styles = mergeNativeStyles(defaultStyle, style);
+    const styles = useMemo(() => mergeNativeStyles(defaultStyle, style), [style]);
 
     // Validation messages
     const hasValidationError = showValidation && !!textAttribute.validation;
@@ -366,10 +366,10 @@ export function TextInputField(props: TextInputAdvancedProps<CustomStyle>): Reac
     ];
 
     // Determine input styling depending on multi-line settings
-    const inputStyle = [
+    const inputStyle = useMemo(() => [
         styles.input,
         multiline && styles.inputMultiline
-    ];
+    ], [styles.input, styles.inputMultiline, multiline]);
 
     return (
         <View style={styles.container}>
