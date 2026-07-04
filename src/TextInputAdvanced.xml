@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<widget id="strebentechnik.textinputadvanced.TextInputAdvanced" pluginWidget="true" needsEntityContext="true" offlineCapable="true"
+        supportedPlatform="Native"
+        xmlns="http://www.mendix.com/widget/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.mendix.com/widget/1.0/ ../node_modules/mendix/custom_widget.xsd">
+    <name>Text Input Advanced</name>
+    <description>Highly customizable, reusable, and robust text input widget designed to eliminate flickering and improve autocomplete/autofill capture.</description>
+    <icon/>
+    <properties>
+        <propertyGroup caption="Data Source">
+            <property key="textAttribute" type="attribute" required="true">
+                <caption>Attribute</caption>
+                <description>The string or numeric attribute for this input.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                    <attributeType name="Integer"/>
+                    <attributeType name="Decimal"/>
+                    <attributeType name="Long"/>
+                </attributeTypes>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Configuration">
+            <property key="showLabel" type="boolean" defaultValue="true">
+                <caption>Show Label</caption>
+                <description>If true, displays the input label.</description>
+            </property>
+            <property key="labelText" type="textTemplate" required="false">
+                <caption>Label</caption>
+                <description>Label text displayed above the input field.</description>
+            </property>
+            <property key="placeholder" type="textTemplate" required="false">
+                <caption>Placeholder</caption>
+                <description>Input placeholder text.</description>
+            </property>
+            <property key="editable" type="expression" required="false" defaultValue="true">
+                <caption>Editable</caption>
+                <description>Expression to control whether the field is editable.</description>
+                <returnType type="Boolean"/>
+            </property>
+            <property key="secureTextEntry" type="expression" required="false" defaultValue="false">
+                <caption>Secure Text Entry</caption>
+                <description>If true, masks the input text (e.g. for password fields).</description>
+                <returnType type="Boolean"/>
+            </property>
+            <property key="showPasswordToggle" type="boolean" defaultValue="false">
+                <caption>Show Password Toggle</caption>
+                <description>If true and secureTextEntry is active, displays an eye icon to toggle password visibility.</description>
+            </property>
+
+            <property key="multiline" type="boolean" defaultValue="false">
+                <caption>Multiline</caption>
+                <description>If true, the text input can display multiple lines of text.</description>
+            </property>
+            <property key="numberOfLines" type="integer" required="true" defaultValue="0">
+                <caption>Number of Lines</caption>
+                <description>Specifies the default number of lines (only applies if Multiline is active).</description>
+            </property>
+            <property key="maxLength" type="integer" required="true" defaultValue="0">
+                <caption>Max Length</caption>
+                <description>Limits the maximum number of characters allowed.</description>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Keyboard &amp; Autofill">
+            <property key="keyboardType" type="enumeration" defaultValue="default">
+                <caption>Keyboard Type</caption>
+                <description>Select the native keyboard layout to present.</description>
+                <enumerationValues>
+                    <enumerationValue key="default">Default</enumerationValue>
+                    <enumerationValue key="emailAddress">Email Address</enumerationValue>
+                    <enumerationValue key="numeric">Numeric (no sign/decimal)</enumerationValue>
+                    <enumerationValue key="phonePad">Phone Pad</enumerationValue>
+                    <enumerationValue key="decimalPad">Decimal Pad (with sign/decimal)</enumerationValue>
+                    <enumerationValue key="numberPad">Number Pad</enumerationValue>
+                    <enumerationValue key="url">URL</enumerationValue>
+                    <enumerationValue key="webSearch">Web Search</enumerationValue>
+                </enumerationValues>
+            </property>
+            <property key="autoComplete" type="enumeration" defaultValue="off">
+                <caption>Autocomplete hint</caption>
+                <description>The autocomplete suggestion category (Android autofill).</description>
+                <enumerationValues>
+                    <enumerationValue key="off">Off</enumerationValue>
+                    <enumerationValue key="username">Username</enumerationValue>
+                    <enumerationValue key="password">Password</enumerationValue>
+                    <enumerationValue key="email">Email</enumerationValue>
+                    <enumerationValue key="name">Name</enumerationValue>
+                    <enumerationValue key="tel">Telephone Number</enumerationValue>
+                    <enumerationValue key="postalCode">Postal Code</enumerationValue>
+                    <enumerationValue key="ccNumber">Credit Card Number</enumerationValue>
+                    <enumerationValue key="newPassword">New Password</enumerationValue>
+                    <enumerationValue key="oneTimeCode">One-Time Code (SMS OTP)</enumerationValue>
+                </enumerationValues>
+            </property>
+            <property key="textContentType" type="enumeration" defaultValue="none">
+                <caption>Text Content Type</caption>
+                <description>The text classification type (iOS autofill).</description>
+                <enumerationValues>
+                    <enumerationValue key="none">None</enumerationValue>
+                    <enumerationValue key="URL">URL</enumerationValue>
+                    <enumerationValue key="addressCity">City</enumerationValue>
+                    <enumerationValue key="addressState">State</enumerationValue>
+                    <enumerationValue key="countryName">Country Name</enumerationValue>
+                    <enumerationValue key="creditCardNumber">Credit Card Number</enumerationValue>
+                    <enumerationValue key="emailAddress">Email Address</enumerationValue>
+                    <enumerationValue key="familyName">Family / Last Name</enumerationValue>
+                    <enumerationValue key="fullStreetAddress">Full Street Address</enumerationValue>
+                    <enumerationValue key="givenName">Given / First Name</enumerationValue>
+                    <enumerationValue key="location">Location</enumerationValue>
+                    <enumerationValue key="name">Full Name</enumerationValue>
+                    <enumerationValue key="postalCode">Postal Code</enumerationValue>
+                    <enumerationValue key="telephoneNumber">Telephone Number</enumerationValue>
+                    <enumerationValue key="username">Username</enumerationValue>
+                    <enumerationValue key="password">Password</enumerationValue>
+                    <enumerationValue key="newPassword">New Password</enumerationValue>
+                    <enumerationValue key="oneTimeCode">One-Time Code (SMS OTP)</enumerationValue>
+                </enumerationValues>
+            </property>
+            <property key="autoCapitalize" type="enumeration" defaultValue="none">
+                <caption>Auto Capitalization</caption>
+                <description>Determine capitalization behavior of keyboard typing.</description>
+                <enumerationValues>
+                    <enumerationValue key="none">None</enumerationValue>
+                    <enumerationValue key="sentences">Sentences</enumerationValue>
+                    <enumerationValue key="words">Words</enumerationValue>
+                    <enumerationValue key="characters">Characters</enumerationValue>
+                </enumerationValues>
+            </property>
+            <property key="autoCorrect" type="expression" required="false" defaultValue="true">
+                <caption>Auto Correct</caption>
+                <description>If true, enables auto-correct typing feedback.</description>
+                <returnType type="Boolean"/>
+            </property>
+            <property key="returnKeyType" type="enumeration" defaultValue="default">
+                <caption>Return Key Label</caption>
+                <description>Determine the label of the keyboard return/enter key.</description>
+                <enumerationValues>
+                    <enumerationValue key="default">Default</enumerationValue>
+                    <enumerationValue key="done">Done</enumerationValue>
+                    <enumerationValue key="go">Go</enumerationValue>
+                    <enumerationValue key="next">Next</enumerationValue>
+                    <enumerationValue key="search">Search</enumerationValue>
+                    <enumerationValue key="send">Send</enumerationValue>
+                </enumerationValues>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Icons">
+            <property key="leftIcon" type="icon" required="false">
+                <caption>Left Icon</caption>
+                <description>Optional icon displayed inside the text input at the left end.</description>
+            </property>
+            <property key="rightIcon" type="icon" required="false">
+                <caption>Right Icon</caption>
+                <description>Optional icon displayed inside the text input at the right end.</description>
+            </property>
+            <property key="onLeftIconPress" type="action" required="false">
+                <caption>On Left Icon Press</caption>
+                <description>Action triggered when the left icon is clicked.</description>
+            </property>
+            <property key="onRightIconPress" type="action" required="false">
+                <caption>On Right Icon Press</caption>
+                <description>Action triggered when the right icon is clicked.</description>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Validation Feedback">
+            <property key="showValidation" type="boolean" defaultValue="true">
+                <caption>Show Validation Feedback</caption>
+                <description>If true, displays validation errors directly under the input field.</description>
+            </property>
+            <property key="customErrorText" type="textTemplate" required="false">
+                <caption>Custom Error Message</caption>
+                <description>Optional message to override the standard validation message.</description>
+            </property>
+            <property key="helperText" type="textTemplate" required="false">
+                <caption>Helper / Hint Text</caption>
+                <description>Optional hint text displayed below the field.</description>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Events">
+            <property key="onChange" type="action" required="false">
+                <caption>On Change Action</caption>
+                <description>Action triggered when the input text changes.</description>
+            </property>
+            <property key="onLeave" type="action" required="false">
+                <caption>On Leave (Blur) Action</caption>
+                <description>Action triggered when the input field loses focus.</description>
+            </property>
+            <property key="onEnter" type="action" required="false">
+                <caption>On Return Key Action</caption>
+                <description>Action triggered when the keyboard enter/return key is pressed.</description>
+            </property>
+            <property key="onFocus" type="action" required="false">
+                <caption>On Focus Action</caption>
+                <description>Action triggered when the input field gets focus.</description>
+            </property>
+        </propertyGroup>
+    </properties>
+</widget>
