@@ -36,7 +36,7 @@ const defaultStyle: CustomStyle = {
     label: {
         fontSize: 14,
         color: "#3E3E3E",
-        textAlign: "left",
+        textAlign: "auto",
         marginBottom: 8
     },
     inputContainer: {
@@ -64,7 +64,7 @@ const defaultStyle: CustomStyle = {
         fontSize: 14,
         color: "#000000",
         textAlignVertical: "center",
-        textAlign: "left",
+        textAlign: "auto",
     },
     inputMultiline: {
         textAlignVertical: "top",
@@ -84,13 +84,13 @@ const defaultStyle: CustomStyle = {
         fontSize: 12,
         color: "#718096",
         marginTop: 4,
-        textAlign: "left",
+        textAlign: "auto",
     },
     errorText: {
         fontSize: 14,
         color: "#FF0F00",
         marginTop: 4,
-        textAlign: "left",
+        textAlign: "auto",
     },
     leftIcon: {
         size: 20,
@@ -137,13 +137,13 @@ export function TextInputField(props: TextInputAdvancedProps<CustomStyle>): Reac
     });
 
     // Resolve dynamic expressions
-    const isEditable = editable && editable.status === "available" ? editable.value : true;
-    const isSecure = secureTextEntry && secureTextEntry.status === "available" ? secureTextEntry.value : false;
-    const isAutoCorrect = autoCorrect && autoCorrect.status === "available" ? autoCorrect.value : true;
-    const placeholderStr = placeholder && placeholder.status === "available" ? placeholder.value : "";
-    const helperTextStr = helperText && helperText.status === "available" ? helperText.value : "";
-    const customErrorStr = customErrorText && customErrorText.status === "available" ? customErrorText.value : "";
-    const labelTextStr = labelText && labelText.status === "available" ? labelText.value : "";
+    const isEditable = editable && editable.value !== undefined ? editable.value : true;
+    const isSecure = secureTextEntry && secureTextEntry.value !== undefined ? secureTextEntry.value : false;
+    const isAutoCorrect = autoCorrect && autoCorrect.value !== undefined ? autoCorrect.value : true;
+    const placeholderStr = placeholder ? placeholder.value || "" : "";
+    const helperTextStr = helperText ? helperText.value || "" : "";
+    const customErrorStr = customErrorText ? customErrorText.value || "" : "";
+    const labelTextStr = labelText ? labelText.value || "" : "";
 
     // Password visibility toggle state
     const [passwordVisible, setPasswordVisible] = useState(false);
