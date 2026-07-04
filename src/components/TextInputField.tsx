@@ -1,4 +1,4 @@
-import { ReactElement, useState, useEffect, useRef, useCallback } from "react";
+import { ReactElement, useState, useEffect, useRef, useCallback, memo } from "react";
 import {
     TextInput,
     View,
@@ -101,6 +101,54 @@ const defaultStyle: CustomStyle = {
         color: "#718096"
     }
 };
+
+interface MemoInputProps {
+    value: string;
+    onChangeText: (text: string) => void;
+    onFocus: () => void;
+    onBlur: () => void;
+    onSubmitEditing: () => void;
+    editable: boolean;
+    placeholder: string;
+    placeholderTextColor: string;
+    secureTextEntry: boolean;
+    multiline: boolean;
+    numberOfLines: number | undefined;
+    maxLength: number | undefined;
+    keyboardType: any;
+    autoComplete: any;
+    textContentType: any;
+    autoCapitalize: any;
+    autoCorrect: boolean;
+    returnKeyType: any;
+    style: any;
+}
+
+const MemoInput = memo((props: MemoInputProps) => {
+    return (
+        <TextInput
+            value={props.value}
+            onChangeText={props.onChangeText}
+            onFocus={props.onFocus}
+            onBlur={props.onBlur}
+            onSubmitEditing={props.onSubmitEditing}
+            editable={props.editable}
+            placeholder={props.placeholder}
+            placeholderTextColor={props.placeholderTextColor}
+            secureTextEntry={props.secureTextEntry}
+            multiline={props.multiline}
+            numberOfLines={props.numberOfLines}
+            maxLength={props.maxLength}
+            keyboardType={props.keyboardType}
+            autoComplete={props.autoComplete}
+            textContentType={props.textContentType}
+            autoCapitalize={props.autoCapitalize}
+            autoCorrect={props.autoCorrect}
+            returnKeyType={props.returnKeyType}
+            style={props.style}
+        />
+    );
+});
 
 export function TextInputField(props: TextInputAdvancedProps<CustomStyle>): ReactElement {
     const {
@@ -348,7 +396,7 @@ export function TextInputField(props: TextInputAdvancedProps<CustomStyle>): Reac
                 )}
 
                 {/* Text Input */}
-                <TextInput
+                <MemoInput
                     value={localValue}
                     onChangeText={handleChangeText}
                     onFocus={handleFocus}
