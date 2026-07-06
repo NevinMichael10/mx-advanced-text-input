@@ -65,7 +65,7 @@ const defaultStyle: CustomStyle = {
         color: "#000000",
         textAlignVertical: "center",
         textAlign: "auto",
-        placeholderTextColor: "#A0AEC0"
+        placeholderTextColor: "#999999"
     },
     inputMultiline: {
         textAlignVertical: "top",
