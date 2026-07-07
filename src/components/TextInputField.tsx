@@ -1,4 +1,4 @@
-import { ReactElement, useState, useEffect, useRef, useCallback, memo, useMemo } from "react";
+import { ReactElement, useState, useEffect, useRef, useCallback, memo, useMemo, forwardRef, useImperativeHandle } from "react";
 import {
     TextInput,
     View,
@@ -103,6 +103,100 @@ const defaultStyle: CustomStyle = {
     }
 };
 
+const cleanAlphanumeric = (val: string | undefined | null) => {
+    if (!val) {
+        return "";
+    }
+    return val.replace(/[^a-zA-Z0-9]/g, "");
+};
+
+export function applyInputMask(
+    text: string,
+    pattern: string,
+    previousText: string
+): string {
+    if (!pattern) {
+        return text;
+    }
+
+    const prevUnmasked = cleanAlphanumeric(previousText);
+    let currentUnmasked = cleanAlphanumeric(text);
+
+    // If the user deleted a character (text is shorter than previousText)
+    // but the unmasked alphanumeric content length has NOT decreased,
+    // it means they deleted a formatting/literal character.
+    // In this case, we manually delete the last alphanumeric character to allow backspacing.
+    if (text.length < previousText.length && currentUnmasked.length >= prevUnmasked.length && currentUnmasked.length > 0) {
+        currentUnmasked = currentUnmasked.slice(0, -1);
+    }
+
+    // Helper: check if a pattern character is a placeholder slot
+    const isSlot = (ch: string) => ch === "9" || ch === "A" || ch === "*";
+
+    // Filter currentUnmasked so that each character matches the pattern slot
+    // it would fill. This prevents infinite loops when input types don't match.
+    const filtered: string[] = [];
+    let filterPatIdx = 0;
+    for (let vi = 0; vi < currentUnmasked.length && filterPatIdx < pattern.length; vi++) {
+        // Skip literal pattern chars
+        while (filterPatIdx < pattern.length && !isSlot(pattern[filterPatIdx])) {
+            filterPatIdx++;
+        }
+        if (filterPatIdx >= pattern.length) break;
+
+        const slot = pattern[filterPatIdx];
+        const ch = currentUnmasked[vi];
+
+        if (slot === "9" && /[0-9]/.test(ch)) {
+            filtered.push(ch);
+            filterPatIdx++;
+        } else if (slot === "A" && /[a-zA-Z]/.test(ch)) {
+            filtered.push(ch);
+            filterPatIdx++;
+        } else if (slot === "*" && /[a-zA-Z0-9]/.test(ch)) {
+            filtered.push(ch);
+            filterPatIdx++;
+        }
+        // else: skip the character (it doesn't match the slot type)
+    }
+
+    // Now build the result by interleaving literals with filtered values
+    let result = "";
+    let fIdx = 0;
+
+    for (let i = 0; i < pattern.length; i++) {
+        if (fIdx >= filtered.length) {
+            break;
+        }
+
+        const patternChar = pattern[i];
+
+        if (isSlot(patternChar)) {
+            result += filtered[fIdx];
+            fIdx++;
+        } else {
+            // Literal character — only emit if there are still valid input
+            // characters that will fill a subsequent slot in the pattern.
+            // This prevents trailing literals like "(123) " when only 3 digits typed.
+            let hasMoreInput = false;
+            for (let j = i + 1; j < pattern.length; j++) {
+                if (isSlot(pattern[j])) {
+                    if (fIdx < filtered.length) {
+                        hasMoreInput = true;
+                    }
+                    break;
+                }
+            }
+            if (!hasMoreInput) {
+                break;
+            }
+            result += patternChar;
+        }
+    }
+
+    return result;
+}
+
 interface MemoInputProps {
     value: string;
     onChangeText: (text: string) => void;
@@ -125,33 +219,40 @@ interface MemoInputProps {
     style: any;
 }
 
-const MemoInput = memo((props: MemoInputProps) => {
-    return (
-        <TextInput
-            selectTextOnFocus={false}
-            clearTextOnFocus={false}
-            value={props.value}
-            onChangeText={props.onChangeText}
-            onFocus={props.onFocus}
-            onBlur={props.onBlur}
-            onSubmitEditing={props.onSubmitEditing}
-            editable={props.editable}
-            placeholder={props.placeholder}
-            placeholderTextColor={props.placeholderTextColor}
-            secureTextEntry={props.secureTextEntry}
-            multiline={props.multiline}
-            numberOfLines={props.numberOfLines}
-            maxLength={props.maxLength}
-            keyboardType={props.keyboardType}
-            autoComplete={props.autoComplete}
-            textContentType={props.textContentType}
-            autoCapitalize={props.autoCapitalize}
-            autoCorrect={props.autoCorrect}
-            returnKeyType={props.returnKeyType}
-            style={props.style}
-        />
-    );
-});
+const MemoInput = memo(
+    forwardRef<any, MemoInputProps>((props, ref) => {
+        const localInputRef = useRef<any>(null);
+        useImperativeHandle(ref, () => localInputRef.current);
+
+        return (
+            <TextInput
+                ref={localInputRef}
+                key={props.secureTextEntry ? "secure" : "plain"}
+                selectTextOnFocus={false}
+                clearTextOnFocus={false}
+                value={props.value}
+                onChangeText={props.onChangeText}
+                onFocus={props.onFocus}
+                onBlur={props.onBlur}
+                onSubmitEditing={props.onSubmitEditing}
+                editable={props.editable}
+                placeholder={props.placeholder}
+                placeholderTextColor={props.placeholderTextColor}
+                secureTextEntry={props.secureTextEntry}
+                multiline={props.multiline}
+                numberOfLines={props.numberOfLines}
+                maxLength={props.maxLength}
+                keyboardType={props.keyboardType}
+                autoComplete={props.autoComplete}
+                textContentType={props.textContentType}
+                autoCapitalize={props.autoCapitalize}
+                autoCorrect={props.autoCorrect}
+                returnKeyType={props.returnKeyType}
+                style={props.style}
+            />
+        );
+    })
+);
 
 export function TextInputField(props: TextInputAdvancedProps<CustomStyle>): ReactElement {
     const {
@@ -183,6 +284,7 @@ export function TextInputField(props: TextInputAdvancedProps<CustomStyle>): Reac
 
     // Keep a reference to the latest props so callbacks have a stable identity but get fresh data
     const propsRef = useRef(props);
+    const inputRef = useRef<any>(null);
     useEffect(() => {
         propsRef.current = props;
     });
@@ -200,33 +302,57 @@ export function TextInputField(props: TextInputAdvancedProps<CustomStyle>): Reac
     const [passwordVisible, setPasswordVisible] = useState(false);
     const actualSecureTextEntry = isSecure && !passwordVisible;
 
+    // Reset passwordVisible when secureTextEntry expression dynamically changes to false
+    useEffect(() => {
+        if (!isSecure) {
+            setPasswordVisible(false);
+        }
+    }, [isSecure]);
+
     // Format helper: formats attribute value (string or Big) to string
     const formatValue = (val: string | Big | undefined): string => {
         const attr = propsRef && propsRef.current ? propsRef.current.textAttribute : textAttribute;
         if (val === undefined || val === null) {
             return "";
         }
+        let strVal = "";
         if (attr.formatter && typeof attr.formatter.format === "function") {
-            return attr.formatter.format(val);
+            strVal = attr.formatter.format(val);
+        } else {
+            strVal = val.toString();
         }
-        return val.toString();
+
+        // Apply mask if enabled
+        const currentProps = propsRef && propsRef.current ? propsRef.current : props;
+        const pattern = currentProps.useMask && currentProps.maskPattern ? currentProps.maskPattern.value || "" : "";
+        if (pattern) {
+            return applyInputMask(strVal, pattern, "");
+        }
+        return strVal;
     };
 
     // Parse helper: parses typed string back to original type (string or Big)
     const parseValue = (text: string): string | Big | undefined => {
-        const attr = propsRef && propsRef.current ? propsRef.current.textAttribute : textAttribute;
-        if (text === "") {
+        const currentProps = propsRef && propsRef.current ? propsRef.current : props;
+        const attr = currentProps.textAttribute;
+        
+        let processText = text;
+        if (currentProps.useMask && !currentProps.saveMaskedValue && currentProps.maskPattern) {
+            processText = cleanAlphanumeric(text);
+        }
+
+        if (processText === "") {
             return undefined;
         }
         if (attr.formatter && typeof attr.formatter.parse === "function") {
-            const result = attr.formatter.parse(text);
+            const result = attr.formatter.parse(processText);
             if (result.valid) {
                 return result.value;
             } else {
                 throw new Error("Invalid format");
             }
         }
-        return text;
+        return processText;
     };
 
     // Local input state
@@ -249,14 +375,21 @@ export function TextInputField(props: TextInputAdvancedProps<CustomStyle>): Reac
 
     // Handle character typing and autofill
     const handleChangeText = useCallback((text: string) => {
-        setLocalValue(text);
-        lastSentValueRef.current = text;
-
         const currentProps = propsRef.current;
+        const pattern = currentProps.useMask && currentProps.maskPattern ? currentProps.maskPattern.value || "" : "";
+
+        let newText = text;
+        if (pattern) {
+            newText = applyInputMask(text, pattern, lastSentValueRef.current);
+        }
+
+        setLocalValue(newText);
+        lastSentValueRef.current = newText;
+
         const attr = currentProps.textAttribute;
         if (attr && !attr.readOnly && attr.status === "available") {
             try {
-                const parsed = parseValue(text);
+                const parsed = parseValue(newText);
                 attr.setValue(parsed);
             } catch (e) {
                 // Keep local state updated while typing incomplete inputs (e.g. decimals)
@@ -400,6 +533,7 @@ export function TextInputField(props: TextInputAdvancedProps<CustomStyle>): Reac
 
                 {/* Text Input */}
                 <MemoInput
+                    ref={inputRef}
                     value={localValue}
                     onChangeText={handleChangeText}
                     onFocus={handleFocus}
@@ -411,7 +545,11 @@ export function TextInputField(props: TextInputAdvancedProps<CustomStyle>): Reac
                     secureTextEntry={actualSecureTextEntry}
                     multiline={multiline}
                     numberOfLines={numberOfLines && numberOfLines > 0 ? numberOfLines : undefined}
-                    maxLength={maxLength && maxLength > 0 ? maxLength : undefined}
+                    maxLength={
+                        props.useMask && props.maskPattern?.value
+                            ? undefined
+                            : (maxLength && maxLength > 0 ? maxLength : undefined)
+                    }
                     keyboardType={getKeyboardType()}
                     autoComplete={getAutoCompleteType()}
                     textContentType={textContentType === "none" ? undefined : textContentType}
@@ -424,7 +562,15 @@ export function TextInputField(props: TextInputAdvancedProps<CustomStyle>): Reac
                 {/* Right Icon / Password Toggle */}
                 {isSecure && showPasswordToggle ? (
                     <TouchableOpacity
-                        onPress={() => setPasswordVisible(!passwordVisible)}
+                        onPress={() => {
+                            const wasFocused = isFocused;
+                            setPasswordVisible(prev => !prev);
+                            if (wasFocused) {
+                                setTimeout(() => {
+                                    inputRef.current?.focus();
+                                }, 50);
+                            }
+                        }}
                         style={styles.rightIconContainer}
                     >
                         <Icon

@@ -60,6 +60,20 @@
                 <caption>Max Length</caption>
                 <description>Limits the maximum number of characters allowed.</description>
             </property>
+
+            <property key="useMask" type="boolean" defaultValue="false">
+                <caption>Use Input Mask</caption>
+                <description>If true, applies a pattern-based input mask as the user types.</description>
+            </property>
+            <property key="maskPattern" type="expression" required="false" defaultValue="''">
+                <caption>Mask Pattern</caption>
+                <description>The format pattern using '9' for digits, 'A' for letters, and '*' for alphanumeric. E.g., (999) 999-9999 or AA-9999.</description>
+                <returnType type="String"/>
+            </property>
+            <property key="saveMaskedValue" type="boolean" defaultValue="true">
+                <caption>Save Masked Value</caption>
+                <description>If true, the formatted/masked text is saved to the attribute. If false, only the raw alphanumeric characters are saved.</description>
+            </property>
         </propertyGroup>
 
         <propertyGroup caption="Keyboard &amp; Autofill">

@@ -66,6 +66,9 @@ export interface TextInputAdvancedProps<Style> {
     multiline: boolean;
     numberOfLines: number;
     maxLength: number;
+    useMask: boolean;
+    maskPattern?: DynamicValue<string>;
+    saveMaskedValue: boolean;
     keyboardType: KeyboardTypeEnum;
     autoComplete: AutoCompleteEnum;
     textContentType: TextContentTypeEnum;
@@ -106,6 +109,9 @@ export interface TextInputAdvancedPreviewProps {
     multiline: boolean;
     numberOfLines: number | null;
     maxLength: number | null;
+    useMask: boolean;
+    maskPattern: string;
+    saveMaskedValue: boolean;
     keyboardType: KeyboardTypeEnum;
     autoComplete: AutoCompleteEnum;
     textContentType: TextContentTypeEnum;

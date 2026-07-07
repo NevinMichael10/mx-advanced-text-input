@@ -99,16 +99,33 @@ export type PreviewProps =
     | SelectableProps
     | DatasourceProps;
 
-export function getProperties(
+function hidePropertyIn(
+    propertyGroups: PropertyGroup[],
     _values: TextInputAdvancedPreviewProps,
+    key: string
+): void {
+    for (const group of propertyGroups) {
+        if (group.properties) {
+            const idx = group.properties.findIndex(p => p.key === key);
+            if (idx !== -1) {
+                group.properties.splice(idx, 1);
+            }
+        }
+        if (group.propertyGroups) {
+            hidePropertyIn(group.propertyGroups, _values, key);
+        }
+    }
+}
+
+export function getProperties(
+    values: TextInputAdvancedPreviewProps,
     defaultProperties: Properties /* , target: Platform*/
 ): Properties {
-    // Do the values manipulation here to control the visibility of properties in Studio and Studio Pro conditionally.
-    /* Example
-    if (values.myProperty === "custom") {
-        delete defaultProperties.properties.myOtherProperty;
+    // Hide mask-related properties when useMask is disabled
+    if (!values.useMask) {
+        hidePropertyIn(defaultProperties, values, "maskPattern");
+        hidePropertyIn(defaultProperties, values, "saveMaskedValue");
     }
-    */
     return defaultProperties;
 }
 
