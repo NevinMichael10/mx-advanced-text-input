@@ -95,11 +95,11 @@ const defaultStyle: CustomStyle = {
     },
     leftIcon: {
         size: 20,
-        color: "#718096"
+        color: "#000000"
     },
     rightIcon: {
         size: 20,
-        color: "#718096"
+        color: "#000000"
     }
 };
 
@@ -227,7 +227,6 @@ const MemoInput = memo(
         return (
             <TextInput
                 ref={localInputRef}
-                key={props.secureTextEntry ? "secure" : "plain"}
                 selectTextOnFocus={false}
                 clearTextOnFocus={false}
                 value={props.value}
@@ -335,7 +334,7 @@ export function TextInputField(props: TextInputAdvancedProps<CustomStyle>): Reac
     const parseValue = (text: string): string | Big | undefined => {
         const currentProps = propsRef && propsRef.current ? propsRef.current : props;
         const attr = currentProps.textAttribute;
-        
+
         let processText = text;
         if (currentProps.useMask && !currentProps.saveMaskedValue && currentProps.maskPattern) {
             processText = cleanAlphanumeric(text);
@@ -562,15 +561,7 @@ export function TextInputField(props: TextInputAdvancedProps<CustomStyle>): Reac
                 {/* Right Icon / Password Toggle */}
                 {isSecure && showPasswordToggle ? (
                     <TouchableOpacity
-                        onPress={() => {
-                            const wasFocused = isFocused;
-                            setPasswordVisible(prev => !prev);
-                            if (wasFocused) {
-                                setTimeout(() => {
-                                    inputRef.current?.focus();
-                                }, 50);
-                            }
-                        }}
+                        onPress={() => setPasswordVisible(prev => !prev)}
                         style={styles.rightIconContainer}
                     >
                         <Icon
